@@ -1,0 +1,60 @@
+<resources>
+    <string name="app_name">Lumen Bastion</string>
+    <string name="tagline">Optical Sanctuary Defence</string>
+
+    <!-- Main Menu -->
+    <string name="menu_play_campaign">Play Campaign</string>
+    <string name="menu_continue_tutorial">Guided Tutorial</string>
+    <string name="menu_endless_mode">Endless Mode</string>
+    <string name="menu_codex">Optical Codex</string>
+    <string name="menu_upgrades">Sanctuary Upgrades</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_difficulty_label">Difficulty</string>
+
+    <!-- Difficulties -->
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_normal">Normal</string>
+    <string name="difficulty_hard">Hard</string>
+
+    <!-- Gameplay HUD -->
+    <string name="hud_gate">Gate</string>
+    <string name="hud_wave">Wave</string>
+    <string name="hud_energy">Lumen</string>
+    <string name="hud_enemies">Shadows</string>
+    <string name="hud_start_wave">Send Wave</string>
+    <string name="hud_prep_phase">Prep</string>
+    <string name="hud_undo">Undo</string>
+    <string name="hud_redo">Redo</string>
+    <string name="hud_help">Guide</string>
+    <string name="hud_pause">Pause</string>
+    <string name="hud_sell">Reclaim</string>
+    <string name="hud_rotate_hint">Drag the golden dial to aim</string>
+    <string name="hud_place_hint">Tap a glowing socket or open stone to place</string>
+
+    <!-- Components -->
+    <string name="comp_mirror_name">Mirror</string>
+    <string name="comp_mirror_short">Reflects beams 360°</string>
+    <string name="comp_prism_name">Prism</string>
+    <string name="comp_prism_short">Splits into 3 colours</string>
+    <string name="comp_lens_name">Focus Lens</string>
+    <string name="comp_lens_short">Combines &amp; boosts</string>
+    <string name="comp_splitter_name">Splitter</string>
+    <string name="comp_splitter_short">Dual 2-way beams</string>
+
+    <!-- Screens -->
+    <string name="pause_title">Sanctuary Paused</string>
+    <string name="resume">Resume</string>
+    <string name="restart_battle">Restart Battle</string>
+    <string name="replay_tutorial">Replay Tutorial</string>
+    <string name="return_to_menu">Main Menu</string>
+    <string name="victory_title">Bastion Preserved</string>
+    <string name="defeat_title">Gate Breached</string>
+    <string name="upgrade_screen_title">Choose Optical Enhancement</string>
+    <string name="upgrade_screen_subtitle">Select one blessing to strengthen your defence</string>
+
+    <!-- Settings -->
+    <string name="settings_sfx_volume">Sound Effects Volume</string>
+    <string name="settings_music_volume">Ambient Music Volume</string>
+    <string name="settings_show_tutorial">Replay Interactive Tutorial on Next Run</string>
+    <string name="settings_reset_progress">Reset Local Save</string>
+</resources>

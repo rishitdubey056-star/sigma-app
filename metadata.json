@@ -1,0 +1,6 @@
+{
+  "name": "Lumen Bastion",
+  "description": "Original 2D optical tower-defence game for Android. Place and rotate mirrors, prisms, lenses, and splitters to bend radiant light beams and defend the Bastion Gate against shadow creatures.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
