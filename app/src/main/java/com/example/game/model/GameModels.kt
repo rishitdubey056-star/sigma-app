@@ -21,7 +21,7 @@ object WorldConfig {
     const val GATE_EXCLUSION_RADIUS = 92f
     const val COMPONENT_RADIUS = 36f
     const val MIRROR_HALF_LENGTH = 44f
-    const val REFUND_RATIO = 0.8f
+    const val REFUND_RATIO = 0.85f
 
     fun snapToGrid(pos: Vec2): Vec2 {
         val col = (pos.x / GRID_CELL_SIZE).toInt().coerceIn(MIN_PLAYABLE_COL, MAX_PLAYABLE_COL)
@@ -153,37 +153,37 @@ enum class EnemyType(
         displayName = "Shadow Runner",
         roleSummary = "Fast, fragile swarm creature that rushes the Gate in packs.",
         counterStrategy = "Use Mirrors along straight corridors or a Prism to cover wide lanes with 3 rays at once.",
-        baseHp = 48f,
-        baseSpeed = 104f,
+        baseHp = 34f,
+        baseSpeed = 76f,
         armorThreshold = 0f,
         hasFrontShield = false,
         radius = 20f,
-        rewardLumen = 10,
-        gateDamage = 10
+        rewardLumen = 12,
+        gateDamage = 8
     ),
     SHADOW_BRUTE(
         displayName = "Shadow Brute",
-        roleSummary = "Heavily armoured hulk that shrugs off weak single beams (75% reduction below threshold).",
+        roleSummary = "Heavily armoured hulk that resists weak single beams (58% reduction below threshold).",
         counterStrategy = "Combine 2+ beams inside a Focus Lens to unleash a high-intensity Converged Gold beam that melts its armour.",
-        baseHp = 195f,
-        baseSpeed = 52f,
-        armorThreshold = 1.15f,
+        baseHp = 132f,
+        baseSpeed = 44f,
+        armorThreshold = 1.05f,
         hasFrontShield = false,
         radius = 30f,
-        rewardLumen = 24,
-        gateDamage = 22
+        rewardLumen = 28,
+        gateDamage = 14
     ),
     SHIELD_SHADE(
         displayName = "Shield Shade",
-        roleSummary = "Projects a directional violet barrier ahead that blocks 85% of frontal light.",
-        counterStrategy = "Use a Splitter and Mirrors to strike from the flank or rear, dealing 135% bonus flank damage.",
-        baseHp = 128f,
-        baseSpeed = 72f,
+        roleSummary = "Projects a directional violet barrier ahead that blocks 70% of frontal light.",
+        counterStrategy = "Use a Splitter and Mirrors to strike from the flank or rear, dealing 145% bonus flank damage.",
+        baseHp = 88f,
+        baseSpeed = 58f,
         armorThreshold = 0f,
         hasFrontShield = true,
         radius = 25f,
-        rewardLumen = 18,
-        gateDamage = 15
+        rewardLumen = 22,
+        gateDamage = 10
     )
 }
 
@@ -292,10 +292,10 @@ data class UpgradeOption(
 
 data class RunModifiers(
     val beamDamageMultiplier: Float = 1.0f,
-    val mirrorRetention: Float = 0.95f,
-    val prismSplitRetention: Float = 0.58f,
-    val lensConvergenceMultiplier: Float = 1.45f,
-    val splitterRetention: Float = 0.68f,
+    val mirrorRetention: Float = 0.98f,
+    val prismSplitRetention: Float = 0.72f,
+    val lensConvergenceMultiplier: Float = 1.50f,
+    val splitterRetention: Float = 0.80f,
     val rangeMultiplier: Float = 1.0f,
     val critChance: Float = 0.05f,
     val critMultiplier: Float = 1.65f,

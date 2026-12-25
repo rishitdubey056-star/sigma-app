@@ -30,7 +30,7 @@ class LightSimulationEngine {
         const val MAX_RAY_DEPTH = 14
         const val MAX_TOTAL_SEGMENTS = 96
         const val MIN_INTENSITY = 0.14f
-        const val BASE_DPS = 36f
+        const val BASE_DPS = 48f
         private const val PRISM_SPREAD_RAD = (28.0 * PI / 180.0).toFloat()
         private const val SPLITTER_SPREAD_RAD = (45.0 * PI / 180.0).toFloat()
         private const val RAY_OFFSET_EPS = 3.5f

@@ -114,8 +114,8 @@ class LumenBastionEngineTest {
         // Outside playable 16x9 grid fails validation
         assertFalse(engine.validatePlacement(Vec2(15f, 15f), -1).first)
 
-        // Directly on Stage 1 road (450, 550) fails validation
-        assertFalse(engine.validatePlacement(Vec2(450f, 550f), -1).first)
+        // Directly on Stage 1 straight road (450, 450) fails validation
+        assertFalse(engine.validatePlacement(Vec2(450f, 450f), -1).first)
 
         // 1-tap direct placement onto highlighted socket (450, 250) inside North emitter beam
         val placed = engine.placeAtGridImmediate(OpticalComponentType.MIRROR, Vec2(442f, 258f))
@@ -168,19 +168,23 @@ class LumenBastionEngineTest {
             assertEquals(2, afterUpgrade.waveNumber)
         }
 
-        // Verify Defeat condition when undefended on Hard
+        // Verify Defeat condition when undefended on Stage 6 Hard (twin lanes with Brutes & Runners)
         val undefended = GameEngine()
-        undefended.startSession(GameMode.CAMPAIGN, stageNumber = 1, difficulty = Difficulty.HARD, showTutorial = false)
+        undefended.startSession(GameMode.CAMPAIGN, stageNumber = 6, difficulty = Difficulty.HARD, showTutorial = false)
         undefended.startWaveNow()
         var dSnap = undefended.snapshot()
         var guard = 0
-        while (dSnap.phase != GamePhase.DEFEAT && guard < 4500) {
+        while (dSnap.phase != GamePhase.DEFEAT && guard < 6000) {
             if (dSnap.phase == GamePhase.PREP) undefended.startWaveNow()
             if (dSnap.phase == GamePhase.UPGRADE_CHOICE) undefended.selectUpgrade(dSnap.pendingUpgrades.first())
             dSnap = undefended.step(0.04f)
             guard++
         }
-        assertEquals(GamePhase.DEFEAT, dSnap.phase)
+        assertEquals(
+            "Expected DEFEAT undefended: gateHp=${dSnap.gateHp}/${dSnap.maxGateHp} wave=${dSnap.waveNumber} killed=${dSnap.enemiesDefeated} rays=${dSnap.rays.size}",
+            GamePhase.DEFEAT,
+            dSnap.phase
+        )
         assertEquals(0, dSnap.gateHp)
     }
 
@@ -212,8 +216,8 @@ class LumenBastionEngineTest {
         assertEquals(expectedDir.x, previewDir.x, 0.04f)
         assertEquals(expectedDir.y, previewDir.y, 0.04f)
 
-        // Dragging onto the road marks preview invalid and confirm must refuse to spend Lumen
-        val invalidDrop = engine.finishDockDrag(Vec2(450f, 550f))
+        // Dragging onto the straight road marks preview invalid and confirm must refuse to spend Lumen
+        val invalidDrop = engine.finishDockDrag(Vec2(450f, 450f))
         assertFalse(invalidDrop.isPreviewValid)
         assertNotNull(invalidDrop.previewInvalidReason)
         val refusedConfirm = engine.confirmStagedPlacement()
@@ -270,5 +274,34 @@ class LumenBastionEngineTest {
         assertEquals("Eclipse Surge", w5.title)
         assertTrue("Surge wave bonus Lumen should exceed normal waves", w5.clearRewardLumen > w3.clearRewardLumen)
         assertTrue("Wave titles should vary dynamically", setOf(w1.title, w2.title, w3.title, w5.title).size == 4)
+    }
+
+    @Test
+    fun `campaign has 12 valid progressive stages and single mirror clears Stage 1 Wave 1 cleanly`() {
+        val stages = com.example.game.simulation.CampaignDefinitions.stages
+        assertEquals(12, stages.size)
+        assertEquals(12, com.example.game.simulation.CampaignDefinitions.TOTAL_CAMPAIGN_STAGES)
+        stages.forEachIndexed { idx, stage ->
+            assertEquals(idx + 1, stage.stageNumber)
+            assertTrue("Stage ${stage.stageNumber} must have emitters", stage.lightSources.isNotEmpty())
+            assertTrue("Stage ${stage.stageNumber} must have paths", stage.paths.isNotEmpty())
+            assertTrue("Stage ${stage.stageNumber} must have waves", stage.waves.isNotEmpty())
+            assertTrue("Stage ${stage.stageNumber} should grant generous Lumen", stage.startingLumen >= 90)
+        }
+
+        // Single aimed mirror on Stage 1 clears Wave 1 with zero Gate damage
+        val engine = GameEngine()
+        engine.startSession(GameMode.CAMPAIGN, stageNumber = 1, difficulty = Difficulty.NORMAL, showTutorial = false)
+        val placed = engine.placeAtGridImmediate(OpticalComponentType.MIRROR, WorldConfig.cellCenter(4, 2))
+        engine.aimComponentToward(placed.components.first().id, Vec2(1050f, 450f), applyMagneticSnap = false)
+        engine.startWaveNow()
+        var snap = engine.snapshot()
+        var guard = 0
+        while (snap.phase == GamePhase.COMBAT && guard < 1800) {
+            snap = engine.step(0.03f)
+            guard++
+        }
+        assertTrue("Single mirror should survive Wave 1 unscathed", snap.gateHp == snap.maxGateHp)
+        assertTrue("Expected Wave 1 runners defeated", snap.enemiesDefeated >= 4)
     }
 }

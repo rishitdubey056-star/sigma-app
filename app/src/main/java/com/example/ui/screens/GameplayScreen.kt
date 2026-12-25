@@ -3,9 +3,9 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -40,12 +41,8 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.ZoomOutMap
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -55,7 +52,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -65,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.game.model.EnemyType
 import com.example.game.model.GameMode
 import com.example.game.model.GamePhase
@@ -76,15 +76,23 @@ import com.example.game.model.UpgradeOption
 import com.example.game.model.Vec2
 import com.example.ui.canvas.BattlefieldCanvas
 import com.example.ui.canvas.BattlefieldViewport
+import com.example.ui.components.ArcadeButton
+import com.example.ui.components.ArcadeIconButton
+import com.example.ui.components.ArcadeStatPill
+import com.example.ui.components.ArcadeTone
 import com.example.ui.components.OpticalComponentBadge
 import com.example.ui.theme.ArcaneViolet
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.EmeraldVital
 import com.example.ui.theme.LumenGold
+import com.example.ui.theme.LumenGoldDark
+import com.example.ui.theme.LumenGoldLight
+import com.example.ui.theme.PanelOuterShadow
 import com.example.ui.theme.PrismCyan
 import com.example.ui.theme.SanctuaryCardBorder
+import com.example.ui.theme.SanctuarySlate
 import com.example.ui.theme.SanctuarySurface
-import com.example.ui.theme.SanctuarySurfaceElevated
+import com.example.ui.theme.SanctuarySurfaceBottom
 import com.example.ui.theme.SolarAmber
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
@@ -94,10 +102,10 @@ import kotlin.math.PI
 import kotlin.math.roundToInt
 
 /**
- * Landscape Gameplay Layout:
- * - Left (~78%): Full-height unobstructed 16:9 BattlefieldCanvas with clean minimal tutorial strip.
- * - Right (204dp): Solid matte Command Rail holding telemetry, 2x2 Optics grid (tap OR drag),
- *   Selected Optic angle fine-tuning, and the Send Wave button.
+ * Landscape Gameplay Layout styled with the chunky glossy cobalt-blue cosmic theme:
+ * - Left: Full-height unobstructed 16:9 BattlefieldCanvas with crisp pill badges & floating confirm bar.
+ * - Right (212dp): Beveled glossy cobalt Command Rail holding utility buttons, Gate HP & Lumen pills,
+ *   2x2 Optics deck (tap OR drag onto grid), Selected/Staged aim controls, and chunky green Send Wave CTA.
  */
 @Composable
 fun GameplayScreen(
@@ -175,7 +183,7 @@ fun GameplayScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Minimal Top-Left Interactive Tutorial Strip or Endless Wave/Score Badge
+                // Top-Left Interactive Tutorial Strip OR Endless Wave/Score Pill
                 val activeStep = snapshot.activeTutorialStep
                 if (activeStep != null) {
                     CompactTutorialStrip(
@@ -184,40 +192,42 @@ fun GameplayScreen(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .statusBarsPadding()
-                            .padding(start = 10.dp, top = 8.dp, end = 120.dp)
+                            .padding(start = 10.dp, top = 8.dp, end = 126.dp)
                     )
                 } else if (snapshot.mode == GameMode.ENDLESS) {
                     val isSurge = snapshot.waveNumber % 5 == 0
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = SanctuarySurface.copy(alpha = 0.92f),
-                        border = BorderStroke(1.dp, if (isSurge) CrimsonAlert else PrismCyan.copy(alpha = 0.7f)),
+                    val shape = RoundedCornerShape(50)
+                    Row(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .statusBarsPadding()
                             .padding(start = 10.dp, top = 8.dp)
-                            .testTag("endless_wave_chip")
+                            .clip(shape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color(0xEE1848A8), Color(0xEE0C2664))
+                                )
+                            )
+                            .border(2.dp, if (isSurge) CrimsonAlert else PrismCyan, shape)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .testTag("endless_wave_chip"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "W${snapshot.waveNumber} • ${snapshot.waveTitle.uppercase()}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = if (isSurge) CrimsonAlert else PrismCyan
-                            )
-                            Text(
-                                text = "${snapshot.score} PTS",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LumenGold
-                            )
-                        }
+                        Text(
+                            text = "W${snapshot.waveNumber} • ${snapshot.waveTitle.uppercase()}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = if (isSurge) CrimsonAlert else PrismCyan
+                        )
+                        Text(
+                            text = "${snapshot.score} PTS",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            color = LumenGold
+                        )
                     }
                 }
 
-                // Subtle Top-Right Map Utility Controls (Undo / Redo / Reset Zoom)
+                // Top-Right Map Utility Buttons (Undo / Redo / Reset Zoom)
                 Row(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -226,31 +236,36 @@ fun GameplayScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (viewport.zoom > 1.05f) {
-                        MapIconButton(
+                        ArcadeIconButton(
                             icon = Icons.Filled.ZoomOutMap,
                             contentDescription = "Reset Zoom",
-                            enabled = true,
+                            tone = ArcadeTone.CYAN,
+                            size = 40.dp,
                             testTag = "reset_zoom_button",
                             onClick = { viewport = viewport.copy(zoom = 1f, pan = Offset.Zero) }
                         )
                     }
-                    MapIconButton(
+                    ArcadeIconButton(
                         icon = Icons.AutoMirrored.Filled.Undo,
                         contentDescription = "Undo",
+                        tone = ArcadeTone.CYAN,
                         enabled = snapshot.canUndo,
+                        size = 40.dp,
                         testTag = "undo_button",
                         onClick = onUndo
                     )
-                    MapIconButton(
+                    ArcadeIconButton(
                         icon = Icons.AutoMirrored.Filled.Redo,
                         contentDescription = "Redo",
+                        tone = ArcadeTone.CYAN,
                         enabled = snapshot.canRedo,
+                        size = 40.dp,
                         testTag = "redo_button",
                         onClick = onRedo
                     )
                 }
 
-                // Discovery Unlocked Toast (bottom-left of map)
+                // Discovery Unlocked Toast (bottom-left)
                 androidx.compose.animation.AnimatedVisibility(
                     visible = snapshot.latestDiscovery != null,
                     enter = fadeIn(),
@@ -261,23 +276,27 @@ fun GameplayScreen(
                         .padding(start = 10.dp, bottom = 10.dp)
                 ) {
                     snapshot.latestDiscovery?.let { disc ->
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = SanctuarySurface,
-                            border = BorderStroke(1.dp, LumenGold)
+                        val shape = RoundedCornerShape(14.dp)
+                        Row(
+                            modifier = Modifier
+                                .clip(shape)
+                                .background(Brush.verticalGradient(listOf(Color(0xFF1D55BF), Color(0xFF0E2A6E))))
+                                .border(2.dp, LumenGold, shape)
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = LumenGold, modifier = Modifier.size(16.dp))
-                                Text(
-                                    text = "Discovery: ${disc.title} (+${disc.rewardShards} Shards)",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = LumenGold
-                                )
-                            }
+                            Icon(
+                                Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = LumenGold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Discovery: ${disc.title} (+${disc.rewardShards} Shards)",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = LumenGold
+                            )
                         }
                     }
                 }
@@ -300,25 +319,27 @@ fun GameplayScreen(
                             .padding(bottom = 10.dp)
                     )
                 } else if (snapshot.previewInvalidReason != null && (snapshot.placingType != null || snapshot.isDraggingComponent)) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = CrimsonAlert,
+                    val shape = RoundedCornerShape(50)
+                    Box(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
                             .padding(bottom = 10.dp)
+                            .clip(shape)
+                            .background(CrimsonAlert)
+                            .border(2.dp, Color(0xFFFFCFCB), shape)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = snapshot.previewInvalidReason,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = VoidObsidian,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = Color.White
                         )
                     }
                 }
             }
 
-            // RIGHT: SOLID MATTE COMMAND RAIL (206dp)
+            // RIGHT: CHUNKY GLOSSY COBALT COMMAND RAIL (212dp)
             RightCommandRail(
                 snapshot = snapshot,
                 effectiveCost = effectiveCost,
@@ -412,67 +433,89 @@ private fun RightCommandRail(
 ) {
     val selectedComp = snapshot.components.firstOrNull { it.id == snapshot.selectedComponentId }
 
-    Surface(
-        color = SanctuarySurface,
-        border = BorderStroke(1.dp, SanctuaryCardBorder),
+    Box(
         modifier = Modifier
-            .width(206.dp)
+            .width(212.dp)
             .fillMaxHeight()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF1B4EC4), SanctuarySurface, SanctuarySurfaceBottom)
+                )
+            )
+            .border(width = 2.dp, color = SanctuaryCardBorder)
     ) {
+        // Subtle glossy top rail edge accent
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(14.dp)
+                .background(Color.White.copy(alpha = 0.12f))
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(10.dp),
+                .padding(horizontal = 9.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // 1. TOP TELEMETRY & UTILITY ROW
+            // 1. TOP UTILITY & TELEMETRY
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RailUtilityBtn(
-                        text = "${if (snapshot.gameSpeed % 1f == 0f) snapshot.gameSpeed.toInt() else snapshot.gameSpeed}x",
-                        accent = LumenGold,
+                    ArcadeButton(
+                        onClick = onCycleSpeed,
+                        tone = ArcadeTone.GOLD,
+                        height = 38.dp,
+                        cornerRadius = 11.dp,
+                        lipHeight = 3.dp,
                         testTag = "speed_button",
-                        modifier = Modifier.weight(1f),
-                        onClick = onCycleSpeed
-                    )
-                    RailIconBtn(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "${if (snapshot.gameSpeed % 1f == 0f) snapshot.gameSpeed.toInt() else snapshot.gameSpeed}x",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                            color = ArcadeTone.GOLD.textColor,
+                            maxLines = 1
+                        )
+                    }
+                    ArcadeIconButton(
                         icon = Icons.Filled.MenuBook,
                         contentDescription = "Codex",
-                        accent = PrismCyan,
-                        testTag = "hud_codex_button",
-                        modifier = Modifier.weight(1f),
-                        onClick = onOpenCodex
+                        onClick = onOpenCodex,
+                        tone = ArcadeTone.CYAN,
+                        size = 38.dp,
+                        testTag = "hud_codex_button"
                     )
-                    RailIconBtn(
+                    ArcadeIconButton(
                         icon = Icons.Filled.Pause,
                         contentDescription = "Pause",
-                        accent = TextPrimary,
-                        testTag = "pause_button",
-                        modifier = Modifier.weight(1f),
-                        onClick = onTogglePause
+                        onClick = onTogglePause,
+                        tone = ArcadeTone.CYAN,
+                        size = 38.dp,
+                        testTag = "pause_button"
                     )
                 }
 
-                // Telemetry Stats Row (Gate HP / Lumen / Wave)
+                // Glossy Gate HP & Lumen counter pills
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    TelemetryBox(
+                    ArcadeStatPill(
                         icon = Icons.Filled.Favorite,
                         value = "${snapshot.gateHp}",
-                        accent = if (snapshot.gateHp > snapshot.maxGateHp * 0.35f) EmeraldVital else CrimsonAlert,
+                        iconTint = if (snapshot.gateHp > snapshot.maxGateHp * 0.35f) EmeraldVital else CrimsonAlert,
                         modifier = Modifier.weight(1f)
                     )
-                    TelemetryBox(
+                    ArcadeStatPill(
                         icon = Icons.Filled.Bolt,
                         value = "${snapshot.lumen}",
-                        accent = LumenGold,
+                        iconTint = LumenGold,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -483,12 +526,20 @@ private fun RightCommandRail(
                     "WAVE ${snapshot.waveNumber}/${snapshot.totalWaves}"
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(waveLabel, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = PrismCyan)
-                    Text("${snapshot.enemiesRemainingInWave} Left", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text(
+                        text = waveLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = PrismCyan
+                    )
+                    Text(
+                        text = "${snapshot.enemiesRemainingInWave} Left",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = TextPrimary
+                    )
                 }
                 if (snapshot.currentWaveComposition.isNotEmpty()) {
                     Row(
@@ -513,14 +564,21 @@ private fun RightCommandRail(
                 }
             }
 
-            HorizontalDivider(color = SanctuaryCardBorder)
+            // Crisp glowing rail divider
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .clip(RoundedCornerShape(1.dp))
+                    .background(PrismCyan.copy(alpha = 0.4f))
+            )
 
-            // 2. MIDDLE SECTION: OPTICS 2x2 GRID OR SELECTED INSPECTOR
+            // 2. MIDDLE SECTION: 2x2 OPTICS DECK OR STAGED/SELECTED INSPECTOR
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 when {
@@ -566,47 +624,58 @@ private fun RightCommandRail(
                 }
             }
 
-            // 3. BOTTOM PRIMARY ACTION: SEND WAVE
+            // 3. BOTTOM PRIMARY ACTION: JUICY GREEN SEND WAVE
             if (snapshot.phase == GamePhase.PREP) {
                 val holdForTut = snapshot.activeTutorialStep != null
-                Button(
+                ArcadeButton(
                     onClick = onStartWave,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = LumenGold,
-                        contentColor = VoidObsidian
-                    ),
-                    shape = RoundedCornerShape(6.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp)
-                        .testTag("start_wave_button")
+                    tone = ArcadeTone.GREEN,
+                    height = 46.dp,
+                    cornerRadius = 14.dp,
+                    lipHeight = 4.dp,
+                    testTag = "start_wave_button",
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        tint = ArcadeTone.GREEN.textColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(3.dp))
                     Text(
                         text = if (holdForTut) {
                             "SEND WAVE"
                         } else {
                             "SEND (${snapshot.prepTimeRemaining.roundToInt()}s)"
                         },
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.6.sp
+                        ),
+                        color = ArcadeTone.GREEN.textColor,
                         maxLines = 1
                     )
                 }
             } else {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = SanctuarySurfaceElevated,
-                    border = BorderStroke(1.dp, SanctuaryCardBorder),
-                    modifier = Modifier.fillMaxWidth().height(42.dp)
+                val shape = RoundedCornerShape(14.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .clip(shape)
+                        .background(SanctuarySlate)
+                        .border(2.dp, PrismCyan.copy(alpha = 0.7f), shape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "WAVE IN PROGRESS",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = PrismCyan
-                        )
-                    }
+                    Text(
+                        text = "WAVE ACTIVE",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.9.sp
+                        ),
+                        color = PrismCyan
+                    )
                 }
             }
         }
@@ -626,18 +695,22 @@ private fun OpticsGridDeck(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "TAP OR DRAG TO GRID",
-            style = MaterialTheme.typography.labelSmall,
-            color = TextMuted
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.6.sp
+            ),
+            color = PrismCyan
         )
         val entries = OpticalComponentType.entries
         for (rowIdx in 0 until 2) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 for (colIdx in 0 until 2) {
                     val type = entries[rowIdx * 2 + colIdx]
@@ -680,23 +753,28 @@ private fun OpticGridCard(
     var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var isDraggingCard by remember { mutableStateOf(false) }
 
-    val border = when {
-        isDraggingCard -> LumenGold
-        isTutorialTarget -> LumenGold
-        affordable -> SanctuaryCardBorder
-        else -> SanctuaryCardBorder.copy(alpha = 0.35f)
+    val highlighted = isDraggingCard || isTutorialTarget
+    val topColor = when {
+        highlighted -> LumenGoldLight
+        affordable -> Color(0xFF2B6EE8)
+        else -> Color(0xFF1F386E)
     }
+    val bottomColor = when {
+        highlighted -> LumenGold
+        affordable -> Color(0xFF153E9A)
+        else -> Color(0xFF12234C)
+    }
+    val lipColor = if (highlighted) LumenGoldDark else PanelOuterShadow
+    val rimColor = when {
+        highlighted -> Color(0xFFFFF6B3)
+        affordable -> SanctuaryCardBorder
+        else -> Color(0xFF476399)
+    }
+    val shape = RoundedCornerShape(14.dp)
 
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = when {
-            isDraggingCard -> LumenGold.copy(alpha = 0.22f)
-            isTutorialTarget -> LumenGold.copy(alpha = 0.14f)
-            else -> SanctuarySurfaceElevated
-        },
-        border = BorderStroke(if (isTutorialTarget || isDraggingCard) 1.8.dp else 1.dp, border),
+    Box(
         modifier = modifier
-            .height(82.dp)
+            .height(86.dp)
             .onGloballyPositioned { cardCoords = it }
             .testTag("dock_card_${type.name.lowercase()}")
             .combinedClickable(
@@ -742,34 +820,78 @@ private fun OpticGridCard(
                 )
             }
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        // 3D bottom lip
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 4.dp)
+                .clip(shape)
+                .background(lipColor)
+        )
+        // Glossy face
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 4.dp)
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(topColor, bottomColor)))
+                .border(2.dp, rimColor, shape)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                OpticalComponentBadge(type = type, size = 30.dp, tintAlpha = if (affordable) 1f else 0.3f)
-                if (!unlocked) {
-                    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = TextMuted, modifier = Modifier.size(16.dp))
+            // Top shine
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(22.dp)
+                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color.White.copy(alpha = 0.2f))
+            )
+            Column(
+                modifier = Modifier.fillMaxSize().padding(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    OpticalComponentBadge(type = type, size = 30.dp, tintAlpha = if (affordable) 1f else 0.35f)
+                    if (!unlocked) {
+                        Icon(
+                            Icons.Filled.Lock,
+                            contentDescription = "Locked",
+                            tint = TextMuted,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = type.displayName,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = when {
+                        highlighted -> Color(0xFF3E2200)
+                        affordable -> TextPrimary
+                        else -> TextMuted
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(if (highlighted) Color(0x333E2200) else SanctuarySlate.copy(alpha = 0.78f))
+                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                ) {
+                    Text(
+                        text = if (unlocked) "${cost}L" else "Locked",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = when {
+                            !unlocked -> TextMuted
+                            highlighted -> Color(0xFF3E2200)
+                            affordable -> LumenGold
+                            else -> CrimsonAlert
+                        }
+                    )
                 }
             }
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-                text = type.displayName,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (affordable) TextPrimary else TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = if (unlocked) "${cost}L" else "Locked",
-                style = MaterialTheme.typography.labelSmall,
-                color = when {
-                    !unlocked -> TextMuted
-                    affordable -> LumenGold
-                    else -> CrimsonAlert
-                }
-            )
         }
     }
 }
@@ -788,66 +910,62 @@ private fun PreviewConfirmBar(
         ((it * 180f / PI.toFloat()).roundToInt() + 360) % 360
     } ?: (((component.angleRad * 180f / PI.toFloat()).roundToInt() + 360) % 360)
 
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = SanctuarySurface.copy(alpha = 0.96f),
-        border = BorderStroke(1.2.dp, if (canConfirm) EmeraldVital else CrimsonAlert),
-        modifier = modifier.testTag("preview_confirm_bar")
-    ) {
+    val shape = RoundedCornerShape(18.dp)
+    Box(modifier = modifier.testTag("preview_confirm_bar")) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(y = 4.dp)
+                .clip(shape)
+                .background(PanelOuterShadow)
+        )
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(Color(0xF51A4EB8), Color(0xF50C2666))))
+                .border(2.dp, if (canConfirm) EmeraldVital else CrimsonAlert, shape)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = invalidReason ?: "${component.type.displayName} • ${aimAngleDeg}°",
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
                 color = if (canConfirm) TextPrimary else CrimsonAlert,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 4.dp)
             )
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = SanctuarySurfaceElevated,
-                border = BorderStroke(1.dp, SanctuaryCardBorder),
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .height(40.dp)
-                    .testTag("canvas_cancel_placement_button")
-                    .clickable { onCancel() }
+            ArcadeButton(
+                onClick = onCancel,
+                tone = ArcadeTone.RED,
+                height = 38.dp,
+                cornerRadius = 11.dp,
+                lipHeight = 3.dp,
+                testTag = "canvas_cancel_placement_button",
+                modifier = Modifier.width(88.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Cancel preview", tint = TextPrimary, modifier = Modifier.size(16.dp))
-                    Text("Cancel", style = MaterialTheme.typography.labelMedium, color = TextPrimary)
-                }
+                Icon(Icons.Filled.Close, contentDescription = "Cancel preview", tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(2.dp))
+                Text("NO", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
             }
             if (canConfirm) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = EmeraldVital,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .height(40.dp)
-                        .testTag("canvas_confirm_placement_button")
-                        .clickable { onConfirm() }
+                ArcadeButton(
+                    onClick = onConfirm,
+                    tone = ArcadeTone.GREEN,
+                    height = 38.dp,
+                    cornerRadius = 11.dp,
+                    lipHeight = 3.dp,
+                    testTag = "canvas_confirm_placement_button",
+                    modifier = Modifier.width(106.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Filled.Check, contentDescription = "Confirm placement", tint = VoidObsidian, modifier = Modifier.size(17.dp))
-                        Text(
-                            text = "Place ${cost}L",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = VoidObsidian
-                        )
-                    }
+                    Icon(Icons.Filled.Check, contentDescription = "Confirm placement", tint = ArcadeTone.GREEN.textColor, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = "${cost}L",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = ArcadeTone.GREEN.textColor
+                    )
                 }
             }
         }
@@ -874,14 +992,14 @@ private fun PlacingModePanel(
     val canConfirm = staged != null && isPreviewValid && canAfford
 
     val statusText = when {
-        staged == null -> "SELECT A GREEN TILE"
+        staged == null -> "TAP A GREEN TILE"
         !isPreviewValid -> invalidReason ?: "INVALID TILE"
         staged.isConverged -> "CONVERGED ×${staged.incomingBeamCount} • ${aimAngleDeg}°"
         staged.incomingBeamCount > 0 -> "LIT • ${aimAngleDeg}°"
         else -> "PREVIEW • ${aimAngleDeg}°"
     }
     val statusColor = when {
-        staged == null -> TextMuted
+        staged == null -> PrismCyan
         !isPreviewValid -> CrimsonAlert
         staged.isConverged -> LumenGold
         staged.incomingBeamCount > 0 -> EmeraldVital
@@ -890,7 +1008,7 @@ private fun PlacingModePanel(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -901,15 +1019,23 @@ private fun PlacingModePanel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                OpticalComponentBadge(type = type, size = 26.dp)
-                Text(type.displayName, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                OpticalComponentBadge(type = type, size = 28.dp)
+                Text(
+                    text = type.displayName,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = TextPrimary
+                )
             }
-            Text("${cost}L", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = LumenGold)
+            Text(
+                text = "${cost}L",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = LumenGold
+            )
         }
 
         Text(
             text = statusText,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
             color = statusColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -918,14 +1044,13 @@ private fun PlacingModePanel(
             text = if (staged == null) {
                 "Tap any green tile to preview."
             } else {
-                "Drag tile to move • Drag handle to aim"
+                "Drag tile to move • Drag ring to aim"
             },
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary,
             maxLines = 2
         )
 
-        // Fine-tune rotation controls for the staged preview
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -941,56 +1066,41 @@ private fun PlacingModePanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = SanctuarySurfaceElevated,
-                border = BorderStroke(1.dp, SanctuaryCardBorder),
-                modifier = Modifier
-                    .weight(0.85f)
-                    .minimumInteractiveComponentSize()
-                    .height(44.dp)
-                    .testTag("cancel_placement_button")
-                    .clickable { onCancel() }
+            ArcadeButton(
+                onClick = onCancel,
+                tone = ArcadeTone.RED,
+                height = 42.dp,
+                cornerRadius = 11.dp,
+                lipHeight = 3.dp,
+                testTag = "cancel_placement_button",
+                modifier = Modifier.weight(0.9f)
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Cancel", tint = TextPrimary, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(3.dp))
-                    Text("Cancel", style = MaterialTheme.typography.labelMedium, color = TextPrimary, maxLines = 1)
-                }
+                Icon(Icons.Filled.Close, contentDescription = "Cancel", tint = Color.White, modifier = Modifier.size(16.dp))
+                Text("NO", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = Color.White, maxLines = 1)
             }
-
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = if (canConfirm) EmeraldVital else SanctuarySurfaceElevated,
-                border = BorderStroke(1.dp, if (canConfirm) EmeraldVital else SanctuaryCardBorder.copy(alpha = 0.45f)),
-                modifier = Modifier
-                    .weight(1.25f)
-                    .minimumInteractiveComponentSize()
-                    .height(44.dp)
-                    .testTag("confirm_placement_button")
-                    .clickable(enabled = canConfirm) { onConfirm() }
+            ArcadeButton(
+                onClick = onConfirm,
+                enabled = canConfirm,
+                tone = ArcadeTone.GREEN,
+                height = 42.dp,
+                cornerRadius = 11.dp,
+                lipHeight = 3.dp,
+                testTag = "confirm_placement_button",
+                modifier = Modifier.weight(1.25f)
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.Check,
-                        contentDescription = "Place component",
-                        tint = if (canConfirm) VoidObsidian else TextMuted,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = "Place",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (canConfirm) VoidObsidian else TextMuted,
-                        maxLines = 1
-                    )
-                }
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = "Place component",
+                    tint = if (canConfirm) ArcadeTone.GREEN.textColor else ArcadeTone.DISABLED.textColor,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(2.dp))
+                Text(
+                    text = "PLACE",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = if (canConfirm) ArcadeTone.GREEN.textColor else ArcadeTone.DISABLED.textColor,
+                    maxLines = 1
+                )
             }
         }
     }
@@ -1022,7 +1132,7 @@ private fun SelectedOpticPanel(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1030,25 +1140,39 @@ private fun SelectedOpticPanel(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OpticalComponentBadge(type = component.type, size = 26.dp)
-                Text(component.type.displayName, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                OpticalComponentBadge(type = component.type, size = 28.dp)
+                Text(
+                    text = component.type.displayName,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = TextPrimary
+                )
             }
-            Icon(
-                imageVector = Icons.Filled.Info,
-                contentDescription = "Info",
-                tint = PrismCyan,
-                modifier = Modifier.size(18.dp).clickable { onInspect() }
-            )
+            Box(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clickable { onInspect() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = "Info",
+                    tint = PrismCyan,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
 
-        Text(statusText, style = MaterialTheme.typography.labelSmall, color = statusColor)
         Text(
-            text = "Drag brass ring to aim • Drag center to move",
+            text = statusText,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = statusColor
+        )
+        Text(
+            text = "Drag golden ring to aim • Drag center to move",
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary
         )
 
-        // Fine-tune rotation buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -1063,34 +1187,27 @@ private fun SelectedOpticPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = CrimsonAlert.copy(alpha = 0.16f),
-                border = BorderStroke(1.dp, CrimsonAlert),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(38.dp)
-                    .testTag("reclaim_button")
-                    .clickable { onReclaim() }
+            ArcadeButton(
+                onClick = onReclaim,
+                tone = ArcadeTone.RED,
+                height = 40.dp,
+                cornerRadius = 11.dp,
+                lipHeight = 3.dp,
+                testTag = "reclaim_button",
+                modifier = Modifier.weight(1f)
             ) {
-                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Reclaim", tint = CrimsonAlert, modifier = Modifier.size(15.dp))
-                    Text("+$refund", style = MaterialTheme.typography.labelSmall, color = CrimsonAlert)
-                }
+                Icon(Icons.Filled.DeleteOutline, contentDescription = "Reclaim", tint = Color.White, modifier = Modifier.size(16.dp))
+                Text("+$refund", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
             }
-
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = SanctuarySurfaceElevated,
-                border = BorderStroke(1.dp, SanctuaryCardBorder),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(38.dp)
-                    .clickable { onDone() }
+            ArcadeButton(
+                onClick = onDone,
+                tone = ArcadeTone.CYAN,
+                height = 40.dp,
+                cornerRadius = 11.dp,
+                lipHeight = 3.dp,
+                modifier = Modifier.weight(1f)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("Done", style = MaterialTheme.typography.labelMedium, color = TextPrimary)
-                }
+                Text("DONE", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold), color = ArcadeTone.CYAN.textColor)
             }
         }
     }
@@ -1102,40 +1219,62 @@ private fun CompactTutorialStrip(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = SanctuarySurface.copy(alpha = 0.94f),
-        border = BorderStroke(1.dp, LumenGold),
-        modifier = modifier.testTag("tutorial_coach_banner")
-    ) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(modifier = modifier.testTag("tutorial_coach_banner")) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(y = 3.dp)
+                .clip(shape)
+                .background(PanelOuterShadow)
+        )
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            modifier = Modifier
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(Color(0xF51A4EB8), Color(0xF50C2664))))
+                .border(2.dp, LumenGold, shape)
+                .padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = LumenGold
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(LumenGold)
+                    .padding(horizontal = 7.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = "${step.stepIndex}/${step.totalSteps}",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = VoidObsidian,
-                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = Color(0xFF3E2200)
                 )
             }
             Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(step.title, style = MaterialTheme.typography.labelLarge, color = TextPrimary)
-                Text(step.instruction, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 2)
+                Text(
+                    text = step.title,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                    color = LumenGold
+                )
+                Text(
+                    text = step.instruction,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextPrimary,
+                    maxLines = 2
+                )
             }
-            Text(
-                text = "SKIP",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+            Box(
                 modifier = Modifier
-                    .padding(start = 4.dp)
+                    .minimumInteractiveComponentSize()
                     .clickable { onSkip() }
-            )
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "SKIP",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                    color = PrismCyan
+                )
+            }
         }
     }
 }
@@ -1147,131 +1286,37 @@ private fun NudgeBtn(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(5.dp),
-        color = SanctuarySurfaceElevated.copy(alpha = if (enabled) 1f else 0.45f),
-        border = BorderStroke(1.dp, if (enabled) SanctuaryCardBorder else SanctuaryCardBorder.copy(alpha = 0.35f)),
+    ArcadeButton(
+        onClick = onClick,
+        enabled = enabled,
+        tone = ArcadeTone.GOLD,
+        height = 34.dp,
+        cornerRadius = 9.dp,
+        lipHeight = 2.dp,
         modifier = modifier
-            .minimumInteractiveComponentSize()
-            .height(34.dp)
-            .clickable(enabled = enabled) { onClick() }
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = if (enabled) LumenGold else TextMuted)
-        }
-    }
-}
-
-@Composable
-private fun TelemetryBox(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    value: String,
-    accent: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = SanctuarySurfaceElevated,
-        border = BorderStroke(1.dp, SanctuaryCardBorder),
-        modifier = modifier.height(32.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 6.dp)
-        ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(value, style = MaterialTheme.typography.labelMedium, color = TextPrimary)
-        }
-    }
-}
-
-@Composable
-private fun RailUtilityBtn(
-    text: String,
-    accent: Color,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = SanctuarySurfaceElevated,
-        border = BorderStroke(1.dp, SanctuaryCardBorder),
-        modifier = modifier
-            .minimumInteractiveComponentSize()
-            .height(36.dp)
-            .testTag(testTag)
-            .clickable { onClick() }
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(text, style = MaterialTheme.typography.labelMedium, color = accent)
-        }
-    }
-}
-
-@Composable
-private fun RailIconBtn(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    contentDescription: String,
-    accent: Color,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = SanctuarySurfaceElevated,
-        border = BorderStroke(1.dp, SanctuaryCardBorder),
-        modifier = modifier
-            .minimumInteractiveComponentSize()
-            .height(36.dp)
-            .testTag(testTag)
-            .clickable { onClick() }
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, tint = accent, modifier = Modifier.size(18.dp))
-        }
-    }
-}
-
-@Composable
-private fun MapIconButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    contentDescription: String,
-    enabled: Boolean,
-    testTag: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = SanctuarySurface.copy(alpha = if (enabled) 0.92f else 0.45f),
-        border = BorderStroke(1.dp, if (enabled) SanctuaryCardBorder else SanctuaryCardBorder.copy(alpha = 0.35f)),
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .size(38.dp)
-            .testTag(testTag)
-            .clickable(enabled = enabled) { onClick() }
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, tint = if (enabled) TextPrimary else TextMuted, modifier = Modifier.size(18.dp))
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = if (enabled) ArcadeTone.GOLD.textColor else ArcadeTone.DISABLED.textColor,
+            maxLines = 1
+        )
     }
 }
 
 @Composable
 private fun ThreatChip(label: String, color: Color) {
-    Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = color.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.55f))
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(SanctuarySlate)
+            .border(1.5.dp, color, RoundedCornerShape(50))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = color,
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = color
         )
     }
 }

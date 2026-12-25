@@ -1,9 +1,8 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,11 +24,8 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,14 +34,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.data.PlayerProgressState
 import com.example.game.model.DiscoveryId
 import com.example.game.model.EnemyType
 import com.example.game.model.OpticalComponentType
+import com.example.ui.components.ArcadeButton
+import com.example.ui.components.ArcadeHeaderRibbon
+import com.example.ui.components.ArcadeIconButton
+import com.example.ui.components.ArcadePanel
+import com.example.ui.components.ArcadeStatPill
+import com.example.ui.components.ArcadeTone
+import com.example.ui.components.CosmicBackdrop
 import com.example.ui.components.EnemyTacticalDiagram
 import com.example.ui.components.OpticalComponentBadge
 import com.example.ui.components.OpticalPhysicsDiagram
@@ -53,13 +56,10 @@ import com.example.ui.theme.ArcaneViolet
 import com.example.ui.theme.EmeraldVital
 import com.example.ui.theme.LumenGold
 import com.example.ui.theme.PrismCyan
-import com.example.ui.theme.SanctuaryCardBorder
-import com.example.ui.theme.SanctuarySurface
-import com.example.ui.theme.SanctuarySurfaceElevated
+import com.example.ui.theme.SanctuarySlate
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.VoidObsidian
 
 private enum class CodexTab(val label: String) {
     OPTICS("Optics"),
@@ -76,222 +76,264 @@ fun CodexScreen(
     BackHandler { onBack() }
     var activeTab by remember { mutableStateOf(CodexTab.OPTICS) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(VoidObsidian)
-            .safeDrawingPadding()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Header + Inline Landscape Tabs
-        Row(
+    CosmicBackdrop {
+        Column(
             modifier = Modifier
-                .widthIn(max = 1040.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.testTag("codex_back_button")
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
-            }
-            Column(modifier = Modifier.weight(0.9f)) {
-                Text(
-                    text = "OPTICAL CODEX",
-                    style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 1.4.sp),
-                    color = LumenGold
-                )
-                Text(
-                    text = "Field Guide • ${progress.unlockedDiscoveries.size}/${DiscoveryId.entries.size} Discoveries",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PrismCyan
-                )
-            }
-
+            // Chunky Glossy Header + Inline Tabs
             Row(
-                modifier = Modifier.weight(1.3f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                modifier = Modifier
+                    .widthIn(max = 1080.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CodexTab.entries.forEach { tab ->
-                    val selected = tab == activeTab
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (selected) LumenGold else SanctuarySurface,
-                        border = BorderStroke(1.dp, if (selected) LumenGold else SanctuaryCardBorder),
-                        modifier = Modifier
-                            .weight(1f)
-                            .minimumInteractiveComponentSize()
-                            .height(40.dp)
-                            .testTag("codex_tab_${tab.name.lowercase()}")
-                            .clickable { activeTab = tab }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
+                ArcadeIconButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    onClick = onBack,
+                    tone = ArcadeTone.CYAN,
+                    size = 44.dp,
+                    testTag = "codex_back_button"
+                )
+
+                ArcadeHeaderRibbon(
+                    title = "CODEX",
+                    tone = ArcadeTone.CYAN
+                )
+
+                ArcadeStatPill(
+                    icon = Icons.Filled.AutoAwesome,
+                    value = "${progress.unlockedDiscoveries.size}/${DiscoveryId.entries.size}",
+                    iconTint = LumenGold
+                )
+
+                Spacer(modifier = Modifier.weight(0.15f))
+
+                Row(
+                    modifier = Modifier.weight(1.5f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    CodexTab.entries.forEach { tab ->
+                        val selected = tab == activeTab
+                        ArcadeButton(
+                            onClick = { activeTab = tab },
+                            tone = if (selected) ArcadeTone.GOLD else ArcadeTone.BLUE,
+                            height = 40.dp,
+                            cornerRadius = 12.dp,
+                            lipHeight = 3.dp,
+                            testTag = "codex_tab_${tab.name.lowercase()}",
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Text(
                                 text = tab.label,
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = if (selected) VoidObsidian else TextSecondary,
-                                maxLines = 1
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = if (selected) ArcadeTone.GOLD.textColor else TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-        LazyColumn(
-            modifier = Modifier
-                .widthIn(max = 1040.dp)
-                .fillMaxWidth()
-                .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            when (activeTab) {
-                CodexTab.OPTICS -> {
-                    val rows = OpticalComponentType.entries.chunked(2)
-                    items(rows) { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            pair.forEach { type ->
-                                OpticCodexCard(type = type, modifier = Modifier.weight(1f))
+            LazyColumn(
+                modifier = Modifier
+                    .widthIn(max = 1080.dp)
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                when (activeTab) {
+                    CodexTab.OPTICS -> {
+                        val rows = OpticalComponentType.entries.chunked(2)
+                        items(rows) { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { type ->
+                                    OpticCodexCard(type = type, modifier = Modifier.weight(1f))
+                                }
+                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                             }
-                            if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+
+                    CodexTab.SHADOWS -> {
+                        val rows = EnemyType.entries.chunked(2)
+                        items(rows) { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { enemy ->
+                                    EnemyCodexCard(enemy = enemy, modifier = Modifier.weight(1f))
+                                }
+                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+
+                    CodexTab.TACTICS -> {
+                        val tactics = listOf(
+                            "1. Drag, Preview & Aim" to
+                                "Drag any optic from the right rail onto a glowing socket (or tap to stage). Rotate the golden Aim Handle or tap ±3°/±15° to preview live beams before pressing Place.",
+                            "2. Economy & Reclaiming" to
+                                "Defeated shadows drop Lumen and cleared waves pay bonus Lumen. Drag placed optics by their center to reposition for free, or Reclaim for an 85% Lumen refund.",
+                            "3. Focus Lens Convergence" to
+                                "Route 2 or more beams into a Focus Lens to fuse them into a blazing Gold super-beam. Converged beams smash straight through Shadow Brute armour.",
+                            "4. Endless Sanctum Surges" to
+                                "Endless Mode features a 3-emitter courtyard with twin lanes. Upgrades appear every 2 waves, and giant named Surge waves arrive every 5th wave with bonus Cores."
+                        )
+                        val rows = tactics.chunked(2)
+                        items(rows) { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { (title, body) ->
+                                    TacticCard(title = title, body = body, modifier = Modifier.weight(1f))
+                                }
+                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+
+                    CodexTab.DISCOVERIES -> {
+                        val rows = DiscoveryId.entries.chunked(2)
+                        items(rows) { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { disc ->
+                                    DiscoveryCodexCard(
+                                        disc = disc,
+                                        unlocked = disc in progress.unlockedDiscoveries,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
                 }
-
-                CodexTab.SHADOWS -> {
-                    val rows = EnemyType.entries.chunked(2)
-                    items(rows) { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            pair.forEach { enemy ->
-                                EnemyCodexCard(enemy = enemy, modifier = Modifier.weight(1f))
-                            }
-                            if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-
-                CodexTab.TACTICS -> {
-                    val tactics = listOf(
-                        "1. Drag, Preview & Aim" to
-                            "Drag any optic from the right command rail onto a green socket (or tap to stage). Rotate the brass Aim Handle or tap ±3°/±15° to preview live beams before pressing Place.",
-                        "2. Economy & Reclaiming" to
-                            "Defeated shadows drop Lumen and cleared waves pay bonus Lumen. Reposition placed optics for free by dragging their center, or Reclaim for an 80% Lumen refund.",
-                        "3. Focus Lens Convergence" to
-                            "Route 2 or more beams into a Focus Lens to fuse them into a high-intensity Gold super-beam. Converged beams shatter Shadow Brute armour easily.",
-                        "4. Endless Sanctum Surges" to
-                            "Endless Mode uses a 3-emitter courtyard with twin lanes. Upgrades appear every 2 waves, and massive named Surge waves arrive every 5th wave with bonus Cores."
-                    )
-                    val rows = tactics.chunked(2)
-                    items(rows) { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            pair.forEach { (title, body) ->
-                                TacticCard(title = title, body = body, modifier = Modifier.weight(1f))
-                            }
-                            if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-
-                CodexTab.DISCOVERIES -> {
-                    val rows = DiscoveryId.entries.chunked(2)
-                    items(rows) { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            pair.forEach { disc ->
-                                DiscoveryCodexCard(
-                                    disc = disc,
-                                    unlocked = disc in progress.unlockedDiscoveries,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
+                item { Spacer(modifier = Modifier.height(14.dp)) }
             }
-            item { Spacer(modifier = Modifier.height(10.dp)) }
         }
     }
 }
 
 @Composable
 private fun OpticCodexCard(type: OpticalComponentType, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = SanctuarySurface,
-        border = BorderStroke(1.dp, SanctuaryCardBorder),
+    ArcadePanel(
+        cornerRadius = 16.dp,
+        lipHeight = 4.dp,
+        contentPadding = 12.dp,
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OpticalComponentBadge(type = type, size = 34.dp)
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(SanctuarySlate)
+                        .border(1.5.dp, PrismCyan.copy(alpha = 0.7f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    OpticalComponentBadge(type = type, size = 32.dp)
+                }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(type.displayName, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                    Text("${type.cost}L • ${type.shortSummary}", style = MaterialTheme.typography.labelSmall, color = LumenGold)
+                    Text(
+                        text = type.displayName,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "${type.cost}L • ${type.shortSummary}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = LumenGold
+                    )
                 }
             }
-            OpticalPhysicsDiagram(
-                type = type,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(92.dp)
-                    .clip(RoundedCornerShape(6.dp))
-            )
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.5.dp, PrismCyan.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+            ) {
+                OpticalPhysicsDiagram(type = type, modifier = Modifier.fillMaxSize())
+            }
             Text(type.detailedDescription, style = MaterialTheme.typography.bodySmall, color = TextPrimary)
-            Text("TIP: ${type.placementTip}", style = MaterialTheme.typography.labelSmall, color = PrismCyan)
+            Text(
+                text = "TIP: ${type.placementTip}",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = PrismCyan
+            )
         }
     }
 }
 
 @Composable
 private fun EnemyCodexCard(enemy: EnemyType, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = SanctuarySurface,
-        border = BorderStroke(1.dp, SanctuaryCardBorder),
+    ArcadePanel(
+        cornerRadius = 16.dp,
+        lipHeight = 4.dp,
+        contentPadding = 12.dp,
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(enemy.displayName, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Text(
-                    text = "HP ${enemy.baseHp.toInt()} • +${enemy.rewardLumen}L",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = LumenGold
+                    text = enemy.displayName,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = TextPrimary
                 )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(SanctuarySlate)
+                        .border(1.5.dp, LumenGold.copy(alpha = 0.8f), RoundedCornerShape(50))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = "HP ${enemy.baseHp.toInt()} • +${enemy.rewardLumen}L",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        color = LumenGold
+                    )
+                }
             }
-            EnemyTacticalDiagram(
-                type = enemy,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(92.dp)
-                    .clip(RoundedCornerShape(6.dp))
-            )
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.5.dp, PrismCyan.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+            ) {
+                EnemyTacticalDiagram(type = enemy, modifier = Modifier.fillMaxSize())
+            }
             Text(enemy.roleSummary, style = MaterialTheme.typography.bodySmall, color = TextPrimary)
-            Text("COUNTER: ${enemy.counterStrategy}", style = MaterialTheme.typography.labelSmall, color = EmeraldVital)
+            Text(
+                text = "COUNTER: ${enemy.counterStrategy}",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = EmeraldVital
+            )
         }
     }
 }
@@ -302,41 +344,58 @@ private fun DiscoveryCodexCard(
     unlocked: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = if (unlocked) SanctuarySurface else SanctuarySurface.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, if (unlocked) LumenGold.copy(alpha = 0.7f) else SanctuaryCardBorder),
+    ArcadePanel(
+        cornerRadius = 16.dp,
+        lipHeight = 4.dp,
+        borderColor = if (unlocked) LumenGold else Color(0xFF4B6BA8),
+        topColor = if (unlocked) Color(0xFF1F58C4) else Color(0xFF15316F),
+        bottomColor = if (unlocked) Color(0xFF0E2F78) else Color(0xFF0B1C4A),
+        contentPadding = 12.dp,
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(
-                imageVector = if (unlocked) Icons.Filled.CheckCircle else Icons.Filled.Lock,
-                contentDescription = if (unlocked) "Unlocked" else "Locked",
-                tint = if (unlocked) EmeraldVital else TextMuted,
-                modifier = Modifier.size(22.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (unlocked) EmeraldVital.copy(alpha = 0.22f) else SanctuarySlate)
+                    .border(
+                        1.5.dp,
+                        if (unlocked) EmeraldVital else Color(0xFF5372AD),
+                        RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (unlocked) Icons.Filled.CheckCircle else Icons.Filled.Lock,
+                    contentDescription = if (unlocked) "Unlocked" else "Locked",
+                    tint = if (unlocked) EmeraldVital else TextMuted,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = disc.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = if (unlocked) TextPrimary else TextMuted
                 )
                 Text(
                     text = disc.description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = if (unlocked) TextSecondary else TextMuted
                 )
             }
-            Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = if (unlocked) LumenGold.copy(alpha = 0.18f) else SanctuarySurfaceElevated
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(SanctuarySlate)
+                    .border(1.5.dp, if (unlocked) LumenGold else Color(0xFF4B6BA8), RoundedCornerShape(50))
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
@@ -344,11 +403,11 @@ private fun DiscoveryCodexCard(
                         Icons.Filled.AutoAwesome,
                         contentDescription = null,
                         tint = if (unlocked) LumenGold else TextMuted,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                     Text(
                         text = "+${disc.rewardShards}",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                         color = if (unlocked) LumenGold else TextMuted
                     )
                 }
@@ -359,14 +418,19 @@ private fun DiscoveryCodexCard(
 
 @Composable
 private fun TacticCard(title: String, body: String, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = SanctuarySurface,
-        border = BorderStroke(1.dp, ArcaneViolet.copy(alpha = 0.5f)),
+    ArcadePanel(
+        cornerRadius = 16.dp,
+        lipHeight = 4.dp,
+        borderColor = ArcaneViolet.copy(alpha = 0.85f),
+        contentPadding = 14.dp,
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = LumenGold)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = LumenGold
+            )
             Text(body, style = MaterialTheme.typography.bodySmall, color = TextPrimary)
         }
     }

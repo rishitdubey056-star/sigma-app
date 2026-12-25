@@ -2,49 +2,67 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Matte Architectural Slate & Brass Palette (Flat, high-contrast, zero neon gradients)
-val VoidObsidian = Color(0xFF111317)         // Deep matte charcoal slate
-val SanctuarySurface = Color(0xFF181B21)     // Solid matte panel surface
-val SanctuarySurfaceElevated = Color(0xFF21262E) // Crisp elevated control surface
-val SanctuaryCardBorder = Color(0xFF2F3642)  // Clean 1dp hairline border
-val SanctuarySlate = Color(0xFF262C36)       // Subtle grid & recessed tile tone
+// Cosmic Royal-Indigo & Glossy Arcade Game Palette (Inspired by user's chunky 3D mobile game UI reference)
+val VoidObsidian = Color(0xFF140C38)           // Deep cosmic indigo-violet backdrop
+val CosmicDeep = Color(0xFF0C0929)             // Deepest outer space vignette
+val CosmicMid = Color(0xFF211258)              // Rich indigo glow core
 
-// Restrained Functional Accents
-val LumenGold = Color(0xFFD9A441)            // Matte antique brass primary action
-val LumenGoldContainer = Color(0xFF2D2518)
-val PrismCyan = Color(0xFF5FA8D3)            // Muted optical steel-blue (secondary info)
-val PrismCyanContainer = Color(0xFF1A2833)
-val SolarAmber = Color(0xFFE08E45)           // Warm caution / trade-off amber
-val ArcaneViolet = Color(0xFF9C7EC7)         // Muted amethyst (shield indicator only)
-val ArcaneVioletContainer = Color(0xFF252030)
-val CrimsonAlert = Color(0xFFD9534F)         // Crisp matte crimson danger
-val CrimsonContainer = Color(0xFF331B1B)
-val EmeraldVital = Color(0xFF4CAF7D)         // Clean matte sage-emerald valid/HP
+// Chunky Cobalt/Royal-Blue Game Panels
+val SanctuarySurface = Color(0xFF16439B)       // Main glossy cobalt panel face
+val SanctuarySurfaceBottom = Color(0xFF0F2D6E) // Darker cobalt gradient bottom
+val SanctuarySurfaceElevated = Color(0xFF1E56C0) // Elevated glossy card surface
+val SanctuaryCardBorder = Color(0xFF4AD4FF)    // Bright sky-cyan inner rim
+val PanelOuterShadow = Color(0xFF081845)       // Crisp 3D outer/bottom lip
+val SanctuarySlate = Color(0xFF11265C)         // Recessed gauge/list well
 
-// Optical Spectrum Beam Colors (Clean glass physics, high contrast on matte charcoal)
-val BeamWhiteCore = Color(0xFFFAF8F0)
-val BeamCyanGlow = Color(0xFF4EA8DE)         // Cerulean spectrum
-val BeamAmberGlow = Color(0xFFF2C14E)        // Sunburst spectrum
-val BeamVioletGlow = Color(0xFFF0544F)       // Vermilion-red spectrum (real prism R-Y-B!)
-val BeamRubyGlow = Color(0xFFF0544F)
-val BeamPrismaticGold = Color(0xFFFFD166)    // Focused super-beam
+// Juicy 3D Action Button Accents
+val LumenGold = Color(0xFFFFD43B)              // Vibrant golden star / coin / reward accent
+val LumenGoldLight = Color(0xFFFFEB7A)         // Gold top gloss
+val LumenGoldDark = Color(0xFFB56E00)          // Gold 3D bottom lip
+val LumenGoldContainer = Color(0xFF3E2D0B)
 
-// Matte Battlefield Surfaces
-val MapFloorBase = Color(0xFF16191F)
-val MapTileFill = Color(0xFF1C2028)
-val MapGridHairline = Color(0xFF252B35)
-val MapTrackRecess = Color(0xFF0C0E12)
-val MapTrackEdge = Color(0xFF2A303B)
-val MapSocketFill = Color(0xFF20252E)
-val MapSocketValid = Color(0xFF24332C)
+val EmeraldVital = Color(0xFF4FE325)           // Juicy lime-green START / PLAY / BUY / PLACE
+val EmeraldLight = Color(0xFF8CFF52)
+val EmeraldDark = Color(0xFF1F7D08)
 
-// Typography Neutrals
-val TextPrimary = Color(0xFFECEAE4)          // Warm bone white
-val TextSecondary = Color(0xFF9AA1AE)        // Clean slate gray
-val TextMuted = Color(0xFF636B78)
+val PrismCyan = Color(0xFF2CCBFF)              // Bright cyan-blue glossy icon/action buttons
+val PrismCyanLight = Color(0xFF80E8FF)
+val PrismCyanDark = Color(0xFF0B6BB8)
+val PrismCyanContainer = Color(0xFF103B6B)
 
-// Rarity Accents (Restrained flat tones)
-val RarityCommon = Color(0xFF9AA1AE)
-val RarityRare = Color(0xFF5FA8D3)
-val RarityEpic = Color(0xFFB583D6)
-val RarityLegendary = Color(0xFFD9A441)
+val SolarAmber = Color(0xFFFF9F2E)             // Warm orange caution / Brute accent
+val ArcaneViolet = Color(0xFFB678FF)           // Vivid violet Shield Shade / Epic accent
+val ArcaneVioletContainer = Color(0xFF2D1A54)
+
+val CrimsonAlert = Color(0xFFFF4B4B)           // Juicy glossy red X / EXIT / CANCEL / OFF
+val CrimsonLight = Color(0xFFFF8585)
+val CrimsonDark = Color(0xFF9E1418)
+val CrimsonContainer = Color(0xFF45141A)
+
+// Optical Spectrum Beam Colors (Ultra-vivid against royal indigo courtyard)
+val BeamWhiteCore = Color(0xFFFFFFFF)
+val BeamCyanGlow = Color(0xFF47E5FF)
+val BeamAmberGlow = Color(0xFFFFD147)
+val BeamVioletGlow = Color(0xFFFF5E8A)
+val BeamRubyGlow = Color(0xFFFF5757)
+val BeamPrismaticGold = Color(0xFFFFE45E)
+
+// Rich Royal-Indigo Battlefield Surfaces (clear figure-ground contrast with white/gold beams)
+val MapFloorBase = Color(0xFF131942)
+val MapTileFill = Color(0xFF182256)
+val MapSocketFill = Color(0xFF1D2966)
+val MapGridHairline = Color(0xFF2E4087)
+val MapTrackRecess = Color(0xFF0B0E26)
+val MapTrackEdge = Color(0xFF394E9E)
+val MapSocketValid = Color(0xFF1B5B4A)
+
+// Crisp High-Contrast Typography Neutrals
+val TextPrimary = Color(0xFFFFFFFF)
+val TextSecondary = Color(0xFFC6DEFF)
+val TextMuted = Color(0xFF7B9CD4)
+
+// Rarity Accents
+val RarityCommon = Color(0xFF7ED8FF)
+val RarityRare = Color(0xFF4FE325)
+val RarityEpic = Color(0xFFC77DFF)
+val RarityLegendary = Color(0xFFFFD43B)

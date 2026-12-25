@@ -54,7 +54,7 @@ data class PlayerProgressState(
     val stageRecords: Map<Int, StageRecordEntity> = emptyMap()
 ) {
     val nextRecommendedStage: Int
-        get() = (highestStageCleared + 1).coerceIn(1, 5)
+        get() = (highestStageCleared + 1).coerceIn(1, com.example.game.simulation.CampaignDefinitions.TOTAL_CAMPAIGN_STAGES)
 
     val totalStarsEarned: Int
         get() = stageRecords.values.sumOf { it.bestStars }

@@ -95,7 +95,10 @@ fun LumenBastionApp(viewModel: GameViewModel) {
                 onOpenCodex = { viewModel.openScreen(AppScreen.CODEX) },
                 onOpenUpgrades = { viewModel.openScreen(AppScreen.UPGRADES) },
                 onRestart = { forceTut -> viewModel.restartCurrentSession(forceTut) },
-                onNextStage = { viewModel.startCampaignStage((snapshot.stageNumber + 1).coerceAtMost(5)) },
+                onNextStage = {
+                    val maxStage = com.example.game.simulation.CampaignDefinitions.stages.size
+                    viewModel.startCampaignStage((snapshot.stageNumber + 1).coerceAtMost(maxStage))
+                },
                 onReturnMenu = { viewModel.returnToMainMenu() }
             )
         }

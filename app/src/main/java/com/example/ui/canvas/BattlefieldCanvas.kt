@@ -515,7 +515,7 @@ private fun DrawScope.drawShadowRoads(vp: BattlefieldViewport, snapshot: GameSna
         // Subtle directional chalk dashes showing march direction Left -> Right
         drawPath(
             path = path,
-            color = Color(0xFF3E4654),
+            color = Color(0xFF4760B0),
             style = Stroke(
                 width = vp.worldDistToScreen(3.5f),
                 cap = StrokeCap.Butt,
@@ -546,24 +546,24 @@ private fun DrawScope.drawObstacle(vp: BattlefieldViewport, obs: Obstacle) {
     val r = vp.worldDistToScreen(obs.radius)
     // Sharp square architectural monolith (blocks light cleanly)
     drawRect(
-        color = Color(0xFF0A0C0F),
+        color = Color(0xFF060A24),
         topLeft = Offset(c.x - r + 4f, c.y - r + 4f),
         size = Size(r * 2f, r * 2f)
     )
     drawRect(
-        color = Color(0xFF282E38),
+        color = Color(0xFF213778),
         topLeft = Offset(c.x - r, c.y - r),
         size = Size(r * 2f, r * 2f)
     )
     drawRect(
-        color = Color(0xFF454E5E),
+        color = Color(0xFF4AD4FF),
         topLeft = Offset(c.x - r, c.y - r),
         size = Size(r * 2f, r * 2f),
         style = Stroke(width = 2f)
     )
     // Inner diagonal cross engraving
-    drawLine(Color(0xFF38404F), Offset(c.x - r * 0.6f, c.y - r * 0.6f), Offset(c.x + r * 0.6f, c.y + r * 0.6f), 1.5f)
-    drawLine(Color(0xFF38404F), Offset(c.x + r * 0.6f, c.y - r * 0.6f), Offset(c.x - r * 0.6f, c.y + r * 0.6f), 1.5f)
+    drawLine(Color(0xFF3554A8), Offset(c.x - r * 0.6f, c.y - r * 0.6f), Offset(c.x + r * 0.6f, c.y + r * 0.6f), 1.5f)
+    drawLine(Color(0xFF3554A8), Offset(c.x + r * 0.6f, c.y - r * 0.6f), Offset(c.x - r * 0.6f, c.y + r * 0.6f), 1.5f)
 }
 
 private fun DrawScope.drawBastionGate(vp: BattlefieldViewport, snapshot: GameSnapshot) {
@@ -620,7 +620,7 @@ private fun DrawScope.drawLightSource(vp: BattlefieldViewport, source: LightSour
     rotate(degrees = (source.angleRad * 180f / PI.toFloat()), pivot = c) {
         // Matte brass emitter housing
         drawRect(
-            color = Color(0xFF232832),
+            color = Color(0xFF173170),
             topLeft = Offset(c.x - r, c.y - r * 0.85f),
             size = Size(r * 1.8f, r * 1.7f)
         )
@@ -711,7 +711,7 @@ private fun DrawScope.drawOpticalComponent(
         else -> SanctuaryCardBorder
     }
 
-    drawCircle(color = Color(0xFF14171D).copy(alpha = alpha), radius = r * 1.02f, center = c)
+    drawCircle(color = Color(0xFF0B1C4A).copy(alpha = alpha), radius = r * 1.02f, center = c)
     drawCircle(
         color = ringColor.copy(alpha = alpha),
         radius = r * 1.02f,
@@ -748,7 +748,7 @@ private fun DrawScope.drawOpticalComponent(
                     lineTo(c.x - r * 0.68f, c.y + r * 0.78f)
                     close()
                 }
-                drawPath(tri, color = Color(0xFF232B38).copy(alpha = alpha))
+                drawPath(tri, color = Color(0xFF18367D).copy(alpha = alpha))
                 drawPath(tri, color = BeamWhiteCore.copy(alpha = alpha), style = Stroke(width = 2.6f, join = StrokeJoin.Miter))
                 drawCircle(BeamCyanGlow, 3.5f, Offset(c.x + r * 0.32f, c.y - r * 0.28f))
                 drawCircle(BeamAmberGlow, 3.5f, Offset(c.x + r * 0.52f, c.y))
@@ -780,7 +780,7 @@ private fun DrawScope.drawOpticalComponent(
                     lineTo(c.x, c.y + r * 0.76f)
                     close()
                 }
-                drawPath(diamond, color = Color(0xFF1F2B36).copy(alpha = alpha))
+                drawPath(diamond, color = Color(0xFF153478).copy(alpha = alpha))
                 drawPath(diamond, color = PrismCyan.copy(alpha = alpha), style = Stroke(width = 2.6f))
                 drawLine(BeamWhiteCore.copy(alpha = alpha), c, Offset(c.x + r * 0.72f, c.y - r * 0.72f), 3f)
                 drawLine(BeamWhiteCore.copy(alpha = alpha), c, Offset(c.x + r * 0.72f, c.y + r * 0.72f), 3f)

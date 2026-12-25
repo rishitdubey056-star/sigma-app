@@ -83,11 +83,11 @@ class CombatAndWaveEngine(private val random: Random = Random.Default) {
         val initialDir = (next - start).normalized()
 
         val waveHpScale = if (isEndless) {
-            1f + (waveNumber - 1) * 0.16f
+            1f + (waveNumber - 1) * 0.11f
         } else {
-            1f + (waveNumber - 1) * 0.085f
+            1f + (waveNumber - 1) * 0.055f
         }
-        val waveSpeedScale = 1f + ((waveNumber - 1) * 0.015f).coerceAtMost(0.28f)
+        val waveSpeedScale = 1f + ((waveNumber - 1) * 0.012f).coerceAtMost(0.22f)
 
         val hp = type.baseHp * waveHpScale * difficulty.hpMultiplier
         val speed = type.baseSpeed * waveSpeedScale * difficulty.speedMultiplier
@@ -196,14 +196,14 @@ class CombatAndWaveEngine(private val random: Random = Random.Default) {
                     // Shield Shade directional check
                     if (enemy.type.hasFrontShield) {
                         val facingDot = ray.direction.dot(dir)
-                        if (facingDot < -0.30f) {
-                            // Frontal hit blocked by violet shield
-                            rayDmg *= 0.15f
+                        if (facingDot < -0.35f) {
+                            // Frontal hit partially blocked by violet shield
+                            rayDmg *= 0.30f
                             shieldBlocked = true
                             shieldBlockEvents++
                         } else {
                             // Flank or rear strike!
-                            rayDmg *= 1.35f
+                            rayDmg *= 1.45f
                             flankHitOccurred = true
                         }
                     }
@@ -212,11 +212,11 @@ class CombatAndWaveEngine(private val random: Random = Random.Default) {
                     if (enemy.type.armorThreshold > 0f) {
                         val effectiveIntensity = ray.intensity + ray.color.armorPierceBonus
                         if (effectiveIntensity < enemy.type.armorThreshold) {
-                            rayDmg *= 0.25f
+                            rayDmg *= 0.42f
                             armorDeflected = true
                         } else if (ray.isConverged) {
                             // Converged Focus Lens beam melts Brute armour!
-                            rayDmg *= 1.25f
+                            rayDmg *= 1.40f
                         }
                     }
 

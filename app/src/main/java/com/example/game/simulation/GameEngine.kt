@@ -826,7 +826,7 @@ class GameEngine(
         if (isFinalCampaignWave) {
             phase = GamePhase.VICTORY
             computeEndRewards(victory = true)
-            if (stage.stageNumber == 5) {
+            if (stage.stageNumber == CampaignDefinitions.stages.size) {
                 unlockDiscovery(DiscoveryId.BASTION_DEFENDER)
             }
             onSoundEvent(GameSoundEvent.VICTORY)
